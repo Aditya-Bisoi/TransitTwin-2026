@@ -115,41 +115,41 @@ export const AIRecommendationCard: React.FC<AIRecommendationCardProps> = ({
                 ? 'bg-orange-950/90 text-orange-300 border-orange-500/60'
                 : 'bg-indigo-950/90 text-indigo-300 border-indigo-500/60'
             }`}>
-              {rec.priority} PRIORITY
+              {rec.priority || 'UNSPECIFIED'} PRIORITY
             </span>
           </div>
 
           {/* Action Title */}
           <div>
             <h4 className="text-sm font-black text-white uppercase tracking-wide">
-              {rec.action || 'REROUTE BUS B17'}
+              {rec.action || 'Recommendation action unavailable'}
             </h4>
           </div>
 
-          {/* Impact Metric Bullets */}
-          <div className="space-y-1.5 font-mono text-xs bg-zinc-900/70 p-2.5 rounded-xl border border-zinc-800/80">
-            <div className="flex items-center justify-between text-zinc-300">
-              <span className="text-zinc-400">Passenger delay</span>
-              <span className="text-emerald-400 font-bold flex items-center gap-1">
-                <TrendingDown className="w-3.5 h-3.5" />
-                <span>↓ 31% ({rec.impact?.waiting_minutes_saved || 38.5} min)</span>
-              </span>
+          {/* Show only impact values supplied by the API. */}
+          {(Number.isFinite(Number(rec.impact?.waiting_minutes_saved)) ||
+            Number.isFinite(Number(rec.impact?.energy_kwh))) && (
+            <div className="space-y-1.5 font-mono text-xs bg-zinc-900/70 p-2.5 rounded-xl border border-zinc-800/80">
+              {rec.impact?.waiting_minutes_saved != null && (
+                <div className="flex items-center justify-between text-zinc-300">
+                  <span className="text-zinc-400">Waiting time saved</span>
+                  <span className="text-emerald-400 font-bold flex items-center gap-1">
+                    <TrendingDown className="w-3.5 h-3.5" />
+                    <span>{rec.impact.waiting_minutes_saved} min</span>
+                  </span>
+                </div>
+              )}
+              {rec.impact?.energy_kwh != null && (
+                <div className="flex items-center justify-between text-zinc-300">
+                  <span className="text-zinc-400">Energy impact</span>
+                  <span className="text-amber-400 font-bold flex items-center gap-1">
+                    <BatteryCharging className="w-3.5 h-3.5" />
+                    <span>{rec.impact.energy_kwh} kWh</span>
+                  </span>
+                </div>
+              )}
             </div>
-            <div className="flex items-center justify-between text-zinc-300">
-              <span className="text-zinc-400">Crowding</span>
-              <span className="text-emerald-400 font-bold flex items-center gap-1">
-                <TrendingDown className="w-3.5 h-3.5" />
-                <span>↓ 18%</span>
-              </span>
-            </div>
-            <div className="flex items-center justify-between text-zinc-300">
-              <span className="text-zinc-400">Energy</span>
-              <span className="text-amber-400 font-bold flex items-center gap-1">
-                <BatteryCharging className="w-3.5 h-3.5" />
-                <span>+{rec.impact?.energy_kwh || 2.1} kWh</span>
-              </span>
-            </div>
-          </div>
+          )}
 
           {/* Why? Section */}
           <div className="bg-zinc-900/50 p-2.5 rounded-xl border border-zinc-800/60 text-xs">
@@ -157,7 +157,7 @@ export const AIRecommendationCard: React.FC<AIRecommendationCardProps> = ({
               Why?
             </span>
             <p className="text-zinc-300 text-xs leading-relaxed">
-              {rec.detailed_explanation || rec.reason || "Edge #8673 is blocked. Alternate route avoids bottleneck and reduces passenger delay."}
+              {rec.detailed_explanation || rec.reason || "No explanation was provided by the recommendation service."}
             </p>
           </div>
 
@@ -172,8 +172,9 @@ export const AIRecommendationCard: React.FC<AIRecommendationCardProps> = ({
             </button>
 
             <button
-              onClick={() => onApproveIntervention && onApproveIntervention(rec.candidate_id, activeScenId)}
-              className="py-2.5 px-3 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-mono font-black rounded-xl shadow-lg shadow-emerald-950 transition-all flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer"
+              onClick={() => rec.candidate_id && onApproveIntervention && onApproveIntervention(rec.candidate_id, activeScenId)}
+              disabled={!rec.candidate_id || !onApproveIntervention}
+              className="py-2.5 px-3 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-mono font-black rounded-xl shadow-lg shadow-emerald-950 transition-all flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <CheckCircle2 className="w-3.5 h-3.5" />
               <span>[ APPROVE ]</span>
